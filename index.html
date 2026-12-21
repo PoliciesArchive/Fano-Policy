@@ -23,7 +23,7 @@ button{touch-action:manipulation}
 @keyframes float{50%{transform:translateY(-9px) rotate(1deg)}}
 .eyebrow{display:inline-flex;gap:8px;align-items:center;padding:7px 13px;border-radius:99px;color:#482000;background:linear-gradient(180deg,var(--gold2),var(--gold),var(--orange));font-size:11px;font-weight:900;letter-spacing:1.8px;text-transform:uppercase;box-shadow:0 4px 0 #a6500d}
 h1{font-size:clamp(30px,5.3vw,58px);line-height:1.02;letter-spacing:-1.8px;margin:15px 0 10px;font-weight:950;color:#fff;text-shadow:0 4px 0 #4c168e,0 12px 28px #090018}
-h1 span{background:linear-gradient(#fff1b9,#ffc64b 60%,#f18b26);background-clip:text;color:transparent}
+h1 span{background:linear-gradient(#fff1b9,#ffc64b 60%,#f18b26);background-clip:text;-webkit-background-clip:text;color:transparent;text-shadow:none}
 .hero p{max-width:650px;color:var(--muted);font-size:clamp(13px,1.5vw,16px);line-height:1.65;margin:0}
 .rate{display:inline-flex;align-items:center;gap:9px;margin-top:16px;padding:10px 14px;border:1px solid var(--line);border-radius:14px;background:#ffffff12;font-weight:800;font-size:13px;box-shadow:inset 0 1px #ffffff24}
 .diamond{display:inline-block;width:17px;height:17px;vertical-align:-3px;background:linear-gradient(135deg,#ffb2c9,#f12d73 55%,#8e174c);clip-path:polygon(22% 0,78% 0,100% 32%,50% 100%,0 32%);filter:drop-shadow(0 0 5px #ff70aa)}
@@ -132,6 +132,18 @@ input::placeholder{color:#bda7da;font-size:14px;font-weight:600}
  .resultrow .value{grid-column:2;text-align:left;white-space:normal}
  .tiers{gap:8px}.tier{padding:12px 7px}.tier b{font-size:23px}
 }
+@media(max-width:560px){
+ /* Keep the S-Host schedule as one compact, continuous three-column table on every screen. */
+ #shostChart .shost-table{display:table;width:100%;table-layout:fixed;border-collapse:collapse}
+ #shostChart .shost-table thead{display:table-header-group}
+ #shostChart .shost-table tbody{display:table-row-group}
+ #shostChart .shost-table tr{display:table-row;border:0;border-radius:0;overflow:visible;background:transparent}
+ #shostChart .shost-table th{display:table-cell;padding:9px 4px;font-size:9px;letter-spacing:0;text-align:center;white-space:normal}
+ #shostChart .shost-table td{display:table-cell;width:auto;padding:8px 3px;font-size:10px;text-align:center;white-space:nowrap;overflow-wrap:normal;border-bottom:1px solid #ffffff17}
+ #shostChart .shost-table td::before{content:none;display:none}
+ #shostChart .shost-table td:first-child{grid-column:auto;background:#ffffff08}
+ #shostChart .shost-table .level{width:21px;height:21px;font-size:10px}
+}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation-duration:.01ms!important;scroll-behavior:auto!important;transition:none!important}}
 </style>
 </head>
@@ -173,13 +185,11 @@ input::placeholder{color:#bda7da;font-size:14px;font-weight:600}
   <h2 class="title"><span class="icon">▤</span> Host Policy <span class="gold">Salary Chart</span></h2>
   <p class="sub">Salary levels are based on the gift-share target. The chart shows the 100% gift share, 40% host bonus, 15% room bonus and combined diamonds.</p>
   <div class="segment">
-   <button class="active" data-table="hostChart">Salary Chart</button>
-   <button data-table="roomChart">Room Target Salary</button>
+   <button class="active" data-table="roomChart">Room Target Salary</button>
    <button data-table="shostChart">S-Host Fixed Salary</button>
   </div>
-  <div id="hostChart" class="tablewrap"><table id="salaryTable"></table></div>
-  <div id="roomChart" class="tablewrap" hidden><table id="roomTable"></table></div>
-  <div id="shostChart" class="tablewrap" hidden><table id="shostTable"></table></div>
+  <div id="roomChart" class="tablewrap"><table id="roomTable"></table></div>
+  <div id="shostChart" class="tablewrap" hidden><table id="shostTable" class="shost-table"></table></div>
   <p class="note">S-Host fixed salary values and slabs are reproduced from the S-Host table in the 2027 policy.</p>
  </div>
 </section>
@@ -255,14 +265,11 @@ const parse=v=>Number(String(v).replace(/[,\s]/g,''));
 const levelAt=(n,arr)=>{let found=0;for(let i=0;i<arr.length;i++){if(n>=arr[i])found=i+1;else break;}return found;};
 const moneyRow=(icon,title,detail,value)=>`<div class="resultrow"><div class="badgeicon">${icon}</div><div><strong>${title}</strong><small>${detail}</small></div><div class="value">${fmt(value)} <i class="diamond"></i><em>${usd(value)}</em></div></div>`;
 function buildTables(){
- let h='<thead><tr><th>Level</th><th>Gift Target</th><th>Host Bonus 40%</th><th>Room Bonus 15%</th><th>Total Diamonds</th><th>USD</th></tr></thead><tbody>';
- HOST.forEach((v,i)=>{let hb=v*.4,rb=v*.15,total=v+hb+rb;h+=`<tr><td data-label="Level"><span class="level">${i+1}</span></td><td data-label="Gift Target">${fmt(v)}</td><td data-label="Host Bonus">${fmt(hb)}</td><td data-label="Room Bonus">${fmt(rb)}</td><td data-label="Total"><b>${fmt(total)}</b></td><td data-label="USD" class="money">${usd(total)}</td></tr>`});
- $('#salaryTable').innerHTML=h+'</tbody>';
- h='<thead><tr><th>Level</th><th>Gift Target</th><th>Room Bonus 15%</th></tr></thead><tbody>';
+ let h='<thead><tr><th>Level</th><th>Gift Target</th><th>Room Bonus 15%</th></tr></thead><tbody>';
  HOST.forEach((v,i)=>h+=`<tr><td data-label="Level"><span class="level">${i+1}</span></td><td data-label="Gift Target">${fmt(v)}</td><td data-label="Room Bonus">${fmt(v*.15)}</td></tr>`);
  $('#roomTable').innerHTML=h+'</tbody>';
- h='<thead><tr><th>Level</th><th>S-Host Slab</th><th>Fixed Salary Diamonds</th><th>USD</th></tr></thead><tbody>';
- SH_SLABS.forEach((v,i)=>h+=`<tr><td data-label="Level"><span class="level">${i+1}</span></td><td data-label="S-Host Slab">${fmt(v)}</td><td data-label="Fixed Salary">${fmt(SH_FIXED[i])}</td><td data-label="USD" class="money">${usd(SH_FIXED[i])}</td></tr>`);
+ h='<thead><tr><th>Level</th><th>Slab</th><th>Fixed Salary</th></tr></thead><tbody>';
+ SH_SLABS.forEach((v,i)=>h+=`<tr><td data-label="Level"><span class="level">${i+1}</span></td><td data-label="Slab">${fmt(v)}</td><td data-label="Fixed Salary"><b>${fmt(SH_FIXED[i])}</b></td></tr>`);
  $('#shostTable').innerHTML=h+'</tbody>';
 }
 buildTables();
@@ -273,7 +280,7 @@ document.querySelectorAll('.nav button').forEach(b=>b.addEventListener('click',(
 }));
 document.querySelectorAll('.segment button').forEach(b=>b.addEventListener('click',()=>{
  document.querySelectorAll('.segment button').forEach(x=>x.classList.toggle('active',x===b));
- ['hostChart','roomChart','shostChart'].forEach(id=>$('#'+id).hidden=id!==b.dataset.table);
+ ['roomChart','shostChart'].forEach(id=>$('#'+id).hidden=id!==b.dataset.table);
 }));
 const gift=$('#gift');
 document.querySelectorAll('[data-amount]').forEach(b=>b.addEventListener('click',()=>{gift.value=fmt(+b.dataset.amount);gift.focus()}));
