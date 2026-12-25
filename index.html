@@ -162,7 +162,7 @@ tbody tr:hover{background:#bd62ff12}
     <button class="target-tab" type="button" data-target="room-target">Room Target Salary</button>
     <button class="target-tab" type="button" data-target="shost">S-Host Target Salary</button>
   </div>
-</section>
+
 
 <section class="section target-panel" id="room-target" hidden>
   <div class="section-head"><div><div class="kicker">Room income milestones</div><h2>Room Target Salary</h2><p class="sub">Room bonus is calculated at 20% of the listed diamonds target.</p></div></div>
@@ -173,6 +173,8 @@ tbody tr:hover{background:#bd62ff12}
   <div class="section-head"><div><div class="kicker">Fixed reward structure</div><h2>S-Host Fixed Salary</h2><p class="sub">The S-Host fixed salary is paid according to the highest fully achieved slab.</p></div></div>
   <div class="table-wrap"><table><thead><tr><th>Level</th><th class="right">S-Host Slab (Diamonds)</th><th class="right">S-Host Fixed Salary (Diamonds)</th><th class="right">USD</th></tr></thead><tbody id="sRows"></tbody></table></div>
   <div class="note"><strong>Slab rule:</strong> When achievement falls between two S-Host slab thresholds, only the lower fully achieved slab applies. The next slab becomes applicable only after its full threshold is reached. Example: achievement between Level 1 and Level 2 earns the Level 1 fixed salary.</div>
+</section>
+
 </section>
 
 <section class="section main-panel" id="agency-policy" data-main="agency-policy" hidden>
@@ -265,18 +267,24 @@ mainTabs.forEach(btn=>btn.addEventListener('click',()=>{
   const target=btn.dataset.tab;
   mainTabs.forEach(b=>b.classList.toggle('active',b===btn));
   mainPanels.forEach(panel=>panel.hidden=panel.dataset.main!==target);
-  if(target==='host-policy'){
-    document.querySelectorAll('.target-panel').forEach(panel=>panel.hidden=true);
-    document.querySelectorAll('.target-tab').forEach(b=>b.classList.remove('active'));
-  }
+
+  // Close Host Policy-only salary tables before showing any main section.
+  document.querySelectorAll('#host-policy .target-panel').forEach(panel=>panel.hidden=true);
+  document.querySelectorAll('#host-policy .target-tab').forEach(b=>b.classList.remove('active'));
+
   window.scrollTo({top:0,behavior:'smooth'});
 }));
 // Host salary target buttons reveal only the selected table; clicking again closes it.
 const targetTabs=[...document.querySelectorAll('.target-tab')];
 targetTabs.forEach(btn=>btn.addEventListener('click',()=>{
+  const hostPolicy=document.getElementById('host-policy');
+  if(hostPolicy.hidden) return;
+
   const panel=document.getElementById(btn.dataset.target);
+  if(!panel || !hostPolicy.contains(panel)) return;
+
   const wasOpen=!panel.hidden;
-  document.querySelectorAll('.target-panel').forEach(p=>p.hidden=true);
+  hostPolicy.querySelectorAll('.target-panel').forEach(p=>p.hidden=true);
   targetTabs.forEach(b=>b.classList.remove('active'));
   if(!wasOpen){panel.hidden=false;btn.classList.add('active');}
 }));
